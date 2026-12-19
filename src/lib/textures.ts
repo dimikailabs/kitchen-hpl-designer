@@ -416,10 +416,12 @@ function dataTexture(canvas: HTMLCanvasElement, assignment: MaterialAssignment):
   return configure(texture, assignment, false) as CanvasTexture
 }
 
-function reliefFrom(source: Texture, assignment: MaterialAssignment, glossy: boolean): { bump: Texture; roughness: Texture } {
-  const image = source.image as HTMLCanvasElement | undefined
+function reliefFrom(source: Texture, assignment: MaterialAssignment, glossy: boolean): { bump: Texture; roughness: Texture } | null {
+  const image = source.image as (HTMLCanvasElement | HTMLImageElement) | undefined
+  const ready = Boolean(image && 'width' in image && image.width > 0 && (!(image instanceof HTMLImageElement) || image.complete))
+  if (!ready) return null
   const { ctx } = makeCanvas(256)
-  if (image && 'width' in image) {
+  if (image) {
     ctx.drawImage(image, 0, 0, 256, 256)
   } else {
     ctx.fillStyle = '#888'
@@ -472,6 +474,34 @@ export type AssignmentMaps = {
 }
 
 const mapCache = new Map<string, AssignmentMaps>()
+const photoTextureCache = new Map<string, Texture>()
+const photoRetries = new Map<string, number>()
+
+// The first request for a texture can be aborted while the page settles; a failed
+// load used to leave that material flat forever, so retry a few times.
+function loadPhotoTexture(url: string): Texture {
+  const cached = photoTextureCache.get(url)
+  if (cached) return cached
+  const base = imageLoader.load(
+    url,
+    () => {
+      notifyTextureReady()
+    },
+    undefined,
+    () => {
+      photoTextureCache.delete(url)
+      const tries = (photoRetries.get(url) ?? 0) + 1
+      photoRetries.set(url, tries)
+      if (tries <= 4) {
+        window.setTimeout(() => {
+          loadPhotoTexture(url)
+        }, 250 * tries)
+      }
+    },
+  )
+  photoTextureCache.set(url, base)
+  return base
+}
 
 export function getAssignmentTexture(assignment: MaterialAssignment): Texture | null {
   return getAssignmentMaps(assignment).map
@@ -492,9 +522,12 @@ export function getAssignmentMaps(assignment: MaterialAssignment): AssignmentMap
 
   let map: Texture | null = null
   if (assignment.usePhotoTexture && assignment.textureUrl) {
-    map = imageLoader.load(assignment.textureUrl, (loaded) => {
-      configure(loaded, assignment)
-    })
+    const url = assignment.textureUrl
+    // Keep one loaded texture per URL. Re-loading on every call (and clearing the
+    // cache when a load finished) made materials keep getting fresh, still-empty textures.
+    const base = loadPhotoTexture(url)
+    map = base.clone()
+    configure(map, assignment)
     map.wrapS = RepeatWrapping
     map.wrapT = RepeatWrapping
   } else if (assignment.texture !== 'solid' || assignment.finish === 'woodgrain' || assignment.finish === 'matte') {
@@ -504,12 +537,25 @@ export function getAssignmentMaps(assignment: MaterialAssignment): AssignmentMap
   }
 
   const tile = assignment.texture === 'singres' || assignment.texture === 'clay' || assignment.texture === 'bamboo' || assignment.texture === 'subway'
-  const relief = map && map.image ? reliefFrom(map, assignment, assignment.finish === 'glossy' || tile && assignment.finish !== 'matte') : { bump: null, roughness: null }
-  const maps = {
+  const glossyRelief = assignment.finish === 'glossy' || (tile && assignment.finish !== 'matte')
+  const relief = map ? reliefFrom(map, assignment, glossyRelief) : { bump: null, roughness: null }
+  const maps: AssignmentMaps = {
     map: assignment.texture === 'micro' || assignment.texture === 'solid' ? null : map,
-    bumpMap: relief.bump,
-    roughnessMap: relief.roughness,
+    bumpMap: relief?.bump ?? null,
+    roughnessMap: relief?.roughness ?? null,
   }
-  if (!assignment.usePhotoTexture) mapCache.set(key, maps)
+  // Only cache once the photo has decoded, otherwise bump/roughness would stay flat.
+  if (!assignment.usePhotoTexture || relief !== null || !map) mapCache.set(key, maps)
   return maps
+}
+
+const readyListeners = new Set<() => void>()
+
+export function onTextureReady(listener: () => void): void {
+  readyListeners.add(listener)
+}
+
+function notifyTextureReady(): void {
+  mapCache.clear()
+  for (const listener of readyListeners) listener()
 }

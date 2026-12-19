@@ -1,4 +1,4 @@
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { MathUtils, PlaneGeometry, type Group } from 'three'
@@ -7,6 +7,7 @@ import { BACK_Z, FRONT_Z, LAYOUT, MAIN_X0, TALL, TALL_W, TALL_X0, mainDoorWidth 
 import { useKitchenStore } from '../store/kitchenStore'
 import type { Combination } from '../types'
 import { fixtureMaterial, materialFor } from './materials'
+import { onTextureReady } from '../lib/textures'
 
 type Vec3 = [number, number, number]
 
@@ -104,8 +105,27 @@ function Box({
   )
 }
 
+let textureEpoch = 0
+const epochListeners = new Set<() => void>()
+onTextureReady(() => {
+  textureEpoch += 1
+  for (const listener of epochListeners) listener()
+})
+
+function useTextureEpoch(): number {
+  const [epoch, bump] = useReducer((_: number) => textureEpoch, textureEpoch)
+  useEffect(() => {
+    epochListeners.add(bump)
+    return () => {
+      epochListeners.delete(bump)
+    }
+  }, [])
+  return epoch
+}
+
 function useAssignment(combo: Combination, id: string) {
   const selected = useKitchenStore((s) => s.selectedId === id)
+  useTextureEpoch()
   return materialFor(combo.assignments[id], selected)
 }
 

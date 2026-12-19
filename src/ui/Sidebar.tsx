@@ -17,6 +17,8 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
+const SHORTLIST = ['hpl-tulare-walnut', 'hpl-espresso-oak', 'hpl-burnt-oak']
+
 const QUICK: { label: string; target: ApplyTarget; ids: string[] }[] = [
   { label: 'Upper HPL', target: 'upper-hpl', ids: ['hpl-metro-grey', 'hpl-premier-white', 'hpl-jungle-walnut'] },
   { label: 'Lower / Tall HPL', target: 'lower-tall-hpl', ids: ['hpl-burnt-oak', 'hpl-cinnamon-teak', 'hpl-wellington-oak'] },
@@ -144,6 +146,36 @@ export function Sidebar() {
             Search by Taco code or name
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="TH 053 AA or Metro Grey" />
           </label>
+          <div className="shortlist">
+            <h3>Shortlist Porté</h3>
+            <div className="shortlist-grid">
+              {SHORTLIST.map((id) => {
+                const preset = findPresetById(id)
+                if (!preset) return null
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`shortlist-card${preset.badge === 'Pilihan Utama' ? ' primary' : ''}`}
+                    onClick={() => applyPreset(preset.id)}
+                    title={`${preset.code} · ${preset.name}`}
+                  >
+                    <span className="shortlist-badge">{preset.badge}</span>
+                    <span
+                      className="shortlist-swatch"
+                      style={{
+                        background: preset.color,
+                        backgroundImage: preset.textureUrl ? `url(${preset.textureUrl})` : undefined,
+                      }}
+                    />
+                    <strong>{preset.code}</strong>
+                    <em>{preset.name.replace(/ · .*$/, '')}</em>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="muted shortlist-hint">Klik untuk menerapkan ke target yang dipilih. Untuk bandingkan, buka Compare 2 / 3 lalu terapkan tiap kandidat ke slot A, B, C.</p>
+          </div>
           <div className="combo-row">
             <button type="button" onClick={() => loadPresetCombo('walnut')}>A · Porté</button>
             <button type="button" onClick={() => loadPresetCombo('burnt')}>B · Burnt Oak</button>
@@ -400,7 +432,7 @@ function CatalogCard({ preset, onApply, onRemove }: { preset: MaterialPreset; on
           }}
         />
         <span>
-          <strong>{preset.code}</strong>
+          <strong>{preset.code}{preset.badge ? <b className="badge">{preset.badge}</b> : null}</strong>
           <em>{preset.name}</em>
           <small>{preset.finishLabel ?? preset.finish}{preset.edging && preset.edging !== '—' ? ` · ${preset.edging}` : ''}</small>
         </span>

@@ -1,9 +1,10 @@
 import { MeshPhysicalMaterial, type Texture } from 'three'
 import { FINISH_PBR } from '../data/presets'
-import { getAssignmentMaps } from '../lib/textures'
+import { getAssignmentMaps, onTextureReady } from '../lib/textures'
 import type { MaterialAssignment } from '../types'
 
 const materialCache = new Map<string, MeshPhysicalMaterial>()
+onTextureReady(() => materialCache.clear())
 
 function keyFor(assignment: MaterialAssignment, selected: boolean): string {
   return [
@@ -14,6 +15,8 @@ function keyFor(assignment: MaterialAssignment, selected: boolean): string {
     assignment.usePhotoTexture ? '1' : '0',
     assignment.textureScale.toFixed(2),
     assignment.textureRotation.toFixed(1),
+    String(assignment.pbrRoughness ?? ''),
+    String(assignment.bumpScale ?? ''),
     selected ? 'sel' : 'n',
   ].join('|')
 }
@@ -42,11 +45,11 @@ export function materialFor(assignment: MaterialAssignment | undefined, selected
   const glossy = resolved.finish === 'glossy'
   const material = new MeshPhysicalMaterial({
     color: map ? '#ffffff' : resolved.color,
-    roughness: pbr.roughness,
+    roughness: resolved.pbrRoughness ?? pbr.roughness,
     metalness: pbr.metalness,
     clearcoat: glossy ? Math.max(pbr.clearcoat, 0.7) : pbr.clearcoat,
     clearcoatRoughness: pbr.clearcoatRoughness,
-    bumpScale: resolved.texture === 'clay' ? 0.02 : resolved.texture === 'singres' || resolved.texture === 'bamboo' ? 0.03 : resolved.finish === 'woodgrain' ? 0.014 : 0.008,
+    bumpScale: resolved.bumpScale ?? (resolved.texture === 'clay' ? 0.02 : resolved.texture === 'singres' || resolved.texture === 'bamboo' ? 0.03 : resolved.finish === 'woodgrain' ? 0.014 : 0.008),
     envMapIntensity: glossy ? 1.15 : resolved.finish === 'woodgrain' ? 0.7 : 0.45,
     emissive: selected ? '#c4a574' : '#000000',
     emissiveIntensity: selected ? 0.12 : 0,

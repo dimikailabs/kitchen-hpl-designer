@@ -42,6 +42,12 @@ export type MaterialPreset = {
   thickness?: string
   edging?: string
   custom?: boolean
+  /** Shortlist badge, e.g. "Pilihan Utama" */
+  badge?: string
+  /** Optional per-material roughness override */
+  pbrRoughness?: number
+  /** Optional per-material bump strength override */
+  bumpScale?: number
 }
 
 export type MaterialAssignment = {
@@ -61,6 +67,8 @@ export type MaterialAssignment = {
   sheet?: string
   thickness?: string
   edging?: string
+  pbrRoughness?: number
+  bumpScale?: number
 }
 
 export type UploadedSwatch = {

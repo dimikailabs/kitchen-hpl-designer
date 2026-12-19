@@ -13,7 +13,7 @@ export const FINISH_PBR: Record<
 }
 
 const OTHER_PRESETS: MaterialPreset[] = [
-  { id: 'top-star-white', name: 'Star White Granite', code: 'CT-SW-01', category: 'countertop', color: '#d9d6d0', finish: 'glossy', texture: 'granite', roughness: 0.22, metalness: 0.08, clearcoat: 0.7, defaultScale: 1.4, finishLabel: 'Polished granite', sheet: 'Cut to size', thickness: '20 mm', edging: '—' },
+  { id: 'top-star-white', name: 'Granit Slab Star White (Porté)', code: 'Star White', category: 'countertop', color: '#ccced0', finish: 'glossy', texture: 'granite', textureUrl: './textures/star-white-granite.jpg', roughness: 0.22, metalness: 0.06, clearcoat: 0.72, defaultScale: 1.1, finishLabel: 'Natural granite slab · polished', sheet: 'Slab cut to size', thickness: '20 mm', edging: '—', pbrRoughness: 0.22, bumpScale: 0.006 },
   { id: 'top-daino', name: 'Daino Royale Sintered Stone', code: 'SS-DR-01', category: 'countertop', color: '#dcb892', finish: 'satin', texture: 'daino', roughness: 0.34, metalness: 0.04, clearcoat: 0.42, defaultScale: 1.15, finishLabel: 'Satin sintered stone', sheet: 'Cut to size', thickness: '12 mm', edging: '—' },
   { id: 'top-pietra', name: 'Pietra Grigio Sintered Stone', code: 'SS-PG-02', category: 'countertop', color: '#c5c8c6', finish: 'satin', texture: 'pietra', roughness: 0.32, metalness: 0.04, clearcoat: 0.46, defaultScale: 1.15, finishLabel: 'Satin sintered stone', sheet: 'Cut to size', thickness: '12 mm', edging: '—' },
   { id: 'top-carrara', name: 'Carrara Marble', code: 'CT-CR-02', category: 'countertop', color: '#eceae6', finish: 'glossy', texture: 'marble', roughness: 0.18, metalness: 0.05, clearcoat: 0.8, defaultScale: 1.2, finishLabel: 'Polished marble', sheet: 'Cut to size', thickness: '20 mm', edging: '—' },
@@ -49,6 +49,8 @@ export function assignmentFromPreset(preset: MaterialPreset): MaterialAssignment
     sheet: preset.sheet,
     thickness: preset.thickness,
     edging: preset.edging,
+    pbrRoughness: preset.pbrRoughness,
+    bumpScale: preset.bumpScale,
   }
 }
 

@@ -195,3 +195,15 @@ button.primary { border-color: var(--accent); }
   .viewport-controls { left: 10px; right: 10px; bottom: 58px; }
   .sidebar { max-height: 38vh; }
 }
+
+.shortlist { margin: 8px 0 10px; padding: 8px; border: 1px solid #3fbf6a66; border-radius: 12px; background: #3fbf6a12; }
+.shortlist h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #7ee0a0; }
+.shortlist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.shortlist-card { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 6px; text-align: left; font-size: 11px; }
+.shortlist-card.primary { outline: 2px solid #3fbf6a; }
+.shortlist-badge { align-self: flex-start; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 99px; background: #2e9e55; color: #fff; }
+.shortlist-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; background-size: cover; background-position: center; border: 1px solid #0006; }
+.shortlist-card em { font-style: normal; color: var(--muted); font-size: 10px; }
+.shortlist-hint { font-size: 10px; margin: 6px 0 0; }
+.badge { display: inline-block; margin-left: 4px; font-size: 9px; padding: 0 5px; border-radius: 99px; background: #2e9e55; color: #fff; vertical-align: middle; }
+.preset .swatch.lg, .quick .swatch.lg { background-size: cover; background-position: center; }

@@ -75,6 +75,22 @@ export function parseTacoCode(raw: string): TacoSpec | null {
         category: 'hpl-wood',
       }
     }
+    if (suffix === 'FC' || suffix === 'RE' || suffix === 'H') {
+      return {
+        code,
+        suffix,
+        finishLabel:
+          suffix === 'FC' ? 'Fine Cathedral Woodgrain'
+            : suffix === 'RE' ? 'Rustic Embossed Woodgrain'
+              : 'Woodgrain Satin / Gloss',
+        sheet: HPL_SHEET,
+        thickness: HPL_THICKNESS,
+        edging: `W ${serial}`,
+        finish: suffix === 'RE' ? 'woodgrain' : 'satin',
+        texture: 'wood',
+        category: 'hpl-wood',
+      }
+    }
     if (suffix === 'J' || suffix === 'JG') {
       return {
         code,
@@ -144,7 +160,25 @@ export const TACO_PRESETS: MaterialPreset[] = [
   taco('hpl-chalk', 'Chalk', 'TH 040 AA', '#e6e1d4'),
   taco('hpl-egg-white', 'Egg White', 'TH 019 AA', '#f3efe4'),
   taco('hpl-mocassin', 'Mocassin Ivory', 'TH 009 AA', '#e4d0ad'),
-  taco('hpl-burnt-oak', 'Burnt Oak', 'TH 5034 NT', '#8a5c42', { texture: 'burnt-oak' }),
+  taco('hpl-burnt-oak', 'Burnt Oak · Alt 2 (sampel fisik)', 'TH 5034 NT', '#5d6066', {
+    texture: 'photo-wood',
+    textureUrl: './textures/taco/th-5034-nt.jpg',
+    finish: 'woodgrain',
+    finishLabel: 'Natural Fine-Textured Woodgrain · Alt 2',
+    badge: 'Alt 2',
+    pbrRoughness: 0.62,
+    bumpScale: 0.02,
+  }),
+  taco('hpl-espresso-oak', 'Espresso Oak · Alt 1 (sampel fisik)', 'TH 228 AC', '#706d6b', {
+    texture: 'photo-wood',
+    textureUrl: './textures/taco/th-228-ac.jpg',
+    finish: 'matte',
+    finishLabel: 'Woodgrain Matte · Alt 1',
+    badge: 'Alt 1',
+    category: 'hpl-wood',
+    pbrRoughness: 0.74,
+    bumpScale: 0.016,
+  }),
   taco('hpl-cinnamon-teak', 'Cinnamon Teak', 'TH 5001 NT', '#8a4e32'),
   taco('hpl-grandiose-oak', 'Grandiose Oak', 'TH 5010 NT', '#6d4b34'),
   taco('hpl-scandinavian-larch', 'Scandinavian Larch', 'TH 5006 NT', '#d5c7ae'),
@@ -154,6 +188,27 @@ export const TACO_PRESETS: MaterialPreset[] = [
     texture: 'photo-wood',
     textureUrl: './textures/walnut-hpl.jpg',
   }),
+
+  // Taco woodgrain catalog (official taco.co.id swatches)
+  taco('hpl-tan-walnut', 'Tan Walnut', 'TH 5026 NT', '#94795b', { texture: 'photo-wood', textureUrl: './textures/taco/th-5026-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-bavarian-walnut', 'Bavarian Walnut', 'TH 1206 FC', '#7a5c43', { texture: 'photo-wood', textureUrl: './textures/taco/th-1206-fc.jpg', category: 'hpl-wood', finish: 'woodgrain', bumpScale: 0.016 }),
+  taco('hpl-amarillo-walnut', 'Amarillo Walnut', 'TH 5022 NT', '#6e5745', { texture: 'photo-wood', textureUrl: './textures/taco/th-5022-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-oxford-rosewood', 'Oxford Rose Wood', 'TH 802 NT', '#73503a', { texture: 'photo-wood', textureUrl: './textures/taco/th-802-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-caramel-walnut', 'Caramel Walnut', 'TH 5021 NT', '#654835', { texture: 'photo-wood', textureUrl: './textures/taco/th-5021-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-tulare-walnut', 'Tulare Walnut', 'TH 884 J', '#4a3023', { texture: 'photo-wood', textureUrl: './textures/taco/th-884-j.jpg', category: 'hpl-wood', finish: 'satin', finishLabel: 'Fine Micro-Textured Woodgrain · Satin', badge: 'Pilihan Utama', pbrRoughness: 0.38, bumpScale: 0.012 }),
+  taco('hpl-madagascar-walnut', 'Madagascar Walnut', 'TH 1207 FC', '#433228', { texture: 'photo-wood', textureUrl: './textures/taco/th-1207-fc.jpg', category: 'hpl-wood', finish: 'woodgrain', bumpScale: 0.016 }),
+  taco('hpl-canvas-walnut', 'Canvas Walnut', 'TH 5029 NT', '#84786f', { texture: 'photo-wood', textureUrl: './textures/taco/th-5029-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-taupe-walnut', 'Taupe Walnut', 'TH 5027 NT', '#755540', { texture: 'photo-wood', textureUrl: './textures/taco/th-5027-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-everest-walnut', 'Everest Walnut', 'TH 230 AC', '#755649', { texture: 'photo-wood', textureUrl: './textures/taco/th-230-ac.jpg', category: 'hpl-wood', finish: 'matte', pbrRoughness: 0.7, bumpScale: 0.014 }),
+  taco('hpl-gentle-walnut', 'Gentle Walnut', 'TH 233 AC', '#5a4539', { texture: 'photo-wood', textureUrl: './textures/taco/th-233-ac.jpg', category: 'hpl-wood', finish: 'matte', pbrRoughness: 0.7, bumpScale: 0.014 }),
+  taco('hpl-diego-walnut', 'Diego Walnut', 'TH 5023 NT', '#463222', { texture: 'photo-wood', textureUrl: './textures/taco/th-5023-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-silk-walnut', 'Silk Walnut', 'TH 5031 NT', '#61564f', { texture: 'photo-wood', textureUrl: './textures/taco/th-5031-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-linen-walnut', 'Linen Walnut', 'TH 5030 NT', '#71665e', { texture: 'photo-wood', textureUrl: './textures/taco/th-5030-nt.jpg', category: 'hpl-wood', bumpScale: 0.018 }),
+  taco('hpl-sibrunt-vrepilla', 'Sibrunt Vrepilla RE', 'TH 876 RE', '#624837', { texture: 'photo-wood', textureUrl: './textures/taco/th-876-re.jpg', category: 'hpl-wood', pbrRoughness: 0.66, bumpScale: 0.045 }),
+  taco('hpl-brown-walnut', 'Brown Walnut', 'TH 1201 FC', '#33261d', { texture: 'photo-wood', textureUrl: './textures/taco/th-1201-fc.jpg', category: 'hpl-wood', finish: 'woodgrain', bumpScale: 0.016 }),
+  taco('hpl-california-walnut', 'California Walnut', 'TH 357 H', '#352a1f', { texture: 'photo-wood', textureUrl: './textures/taco/th-357-h.jpg', category: 'hpl-wood', finish: 'satin', pbrRoughness: 0.36, bumpScale: 0.01 }),
+  taco('hpl-new-grain-walnut', 'New Grain Walnut', 'TH 212 AA', '#402619', { texture: 'photo-wood', textureUrl: './textures/taco/th-212-aa.jpg', category: 'hpl-wood', finish: 'matte', finishLabel: 'Woodgrain Pebble Matte', pbrRoughness: 0.7, bumpScale: 0.03 }),
+  taco('hpl-cameroon-walnut', 'Cameroon Walnut', 'TH 224 AC', '#75685f', { texture: 'photo-wood', textureUrl: './textures/taco/th-224-ac.jpg', category: 'hpl-wood', finish: 'matte', pbrRoughness: 0.7, bumpScale: 0.014 }),
   taco('hpl-light-concrete', 'Light Concrete', 'TH 7101 J', '#b7b6b2', { texture: 'concrete' }),
   taco('hpl-white-volakas', 'White Volakas', 'TH 7004 J', '#eceae4', { texture: 'marble' }),
   taco('hpl-travertino', 'Travertino Tivoli', 'TH 7002 JG', '#e4d3b4', { texture: 'marble', finish: 'glossy' }),
